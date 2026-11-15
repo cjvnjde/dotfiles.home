@@ -1,4 +1,4 @@
-# Copy to .zshrc.local. This file stays private to this checkout.
+# Copy to ~/.zshrc.local. This file stays private to this machine.
 # Top-level code runs before shared initialization. Keep PATH setup here.
 # export STARSHIP_CONFIG="$HOME/.config/starship.toml"
 # typeset -U path PATH

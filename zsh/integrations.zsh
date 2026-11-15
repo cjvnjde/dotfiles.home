@@ -53,11 +53,6 @@ fi
 # Load suggestions before local widgets (Atuin), and highlighting last.
 _dotfiles_load_plugin zsh-autosuggestions
 
-# Preserve late overrides on machines still using the legacy local file.
-if [[ ! -f "$_dotfiles_shell_dir/.zshrc.local" && -f "$HOME/.zshrc_local" ]]; then
-  source "$HOME/.zshrc_local"
-fi
-
 # Let local integrations and overrides run after shared aliases and prompt setup.
 if (( $+functions[zshrc_local_after_init] )); then
   zshrc_local_after_init

@@ -1,4 +1,2 @@
 .gitconfig_*
-.zshrc_local
-/.zshrc.local
 /git/*.local
