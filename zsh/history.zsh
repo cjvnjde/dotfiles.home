@@ -1,4 +1,4 @@
-# Set this before the first prompt, even when integrations are deferred.
+# Set this before the first prompt.
 HISTFILE="${HISTFILE:-$HOME/.zsh_history}"
 HISTSIZE=50000
 SAVEHIST=10000

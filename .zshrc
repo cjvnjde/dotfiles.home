@@ -1,23 +1,14 @@
-# Resolve the symlink before loading shared companion files.
 typeset -g _dotfiles_shell_dir="${${(%):-%x}:A:h}"
 
-# Source local environment at top level so PATH and typeset settings persist.
-if [[ -f "$HOME/.zshrc.local" ]]; then
-  source "$HOME/.zshrc.local"
-fi
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
 
-# Zsh reads history when .zshrc returns, before deferred integrations run.
+typeset -U path PATH
+path+=(
+  "$HOME/.local/scripts"
+  "$HOME/.local/bin"
+)
+
+command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
+
 source "$_dotfiles_shell_dir/zsh/history.zsh"
-
-if [[ ${DOTFILES_FAST_PROMPT:-0} == 1 && ${DOTFILES_DEFER_INIT:-1} != 0 &&
-      -f "$HOME/.zshrc.local" && -o interactive && -o zle && -t 0 && -t 1 ]]; then
-  # Built-in prompt expansion needs no subprocesses. Starship replaces this
-  # once integrations are ready; input remains in ZLE's buffer during startup.
-  typeset -g _dotfiles_fast_start=1
-  PROMPT=$'╭─%B%F{green}%n@%m %F{blue}%~%f%b\n╰─%B%(!.#.$)%b '
-  RPROMPT=''
-  bindkey -e
-  source "$_dotfiles_shell_dir/zsh/deferred.zsh"
-else
-  source "$_dotfiles_shell_dir/zsh/integrations.zsh"
-fi
+source "$_dotfiles_shell_dir/zsh/integrations.zsh"

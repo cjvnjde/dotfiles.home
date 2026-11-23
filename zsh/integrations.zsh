@@ -1,4 +1,4 @@
-# Shared integrations, loaded eagerly or after the lightweight first prompt.
+# Shared integrations.
 export BAT_THEME="Catppuccin Mocha"
 
 export FZF_DEFAULT_OPTS='
@@ -50,7 +50,7 @@ else
   PROMPT=$'╭─%B%F{green}%n@%m %F{blue}%~%f%b\n╰─%B%(!.#.$)%b '
 fi
 
-# Load suggestions before local widgets (Atuin), and highlighting last.
+# Load suggestions before Atuin's widgets, and highlighting last.
 _dotfiles_load_plugin zsh-autosuggestions
 
 # Let local integrations and overrides run after shared aliases and prompt setup.
@@ -58,14 +58,19 @@ if (( $+functions[zshrc_local_after_init] )); then
   zshrc_local_after_init
 fi
 
-if (( ${_dotfiles_fast_start:-0} )); then
-  (( $+functions[zshrc_local_deferred_init] )) && zshrc_local_deferred_init
-  _dotfiles_load_plugin zsh-syntax-highlighting
-  unfunction _dotfiles_load_plugin
-elif (( $+functions[zshrc_local_deferred_init] )); then
-  source "$_dotfiles_shell_dir/zsh/deferred.zsh"
-else
-  _dotfiles_load_plugin zsh-syntax-highlighting
-  unfunction _dotfiles_load_plugin
+# Enable Atuin only when its key is the expected one (sha256 of `atuin key`).
+if command -v atuin >/dev/null 2>&1; then
+  () {
+    local expected="6c9af3da1bf495b8c7fdeb0e7734b3c53c55c0249c843988f5f0d8bb7fadfaa3"
+    local actual="$(atuin key | sha256sum | awk '{print $1}')"
+    if [[ $actual == "$expected" ]]; then
+      eval "$(atuin init zsh)"
+    else
+      print -u2 "Atuin key mismatch — Atuin disabled"
+    fi
+  }
 fi
+
+_dotfiles_load_plugin zsh-syntax-highlighting
+unfunction _dotfiles_load_plugin
 unset _dotfiles_shell_dir

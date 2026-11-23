@@ -18,13 +18,7 @@ typeset -gU fpath
 () {
   local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
   mkdir -p "$cache_dir"
-  # Keep security checks and automatic completion invalidation. Deferred setup
-  # cannot prompt for input, so ignore insecure paths in that mode.
-  if (( ${_dotfiles_fast_start:-0} )); then
-    compinit -i -d "$cache_dir/zcompdump-$ZSH_VERSION"
-  else
-    compinit -d "$cache_dir/zcompdump-$ZSH_VERSION"
-  fi
+  compinit -d "$cache_dir/zcompdump-$ZSH_VERSION"
   zstyle ':completion:*' use-cache yes
   zstyle ':completion:*' cache-path "$cache_dir"
 }

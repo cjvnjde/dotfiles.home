@@ -44,13 +44,9 @@ Typing plugins are loaded directly from Homebrew, standard Linux package locatio
 
 ### Machine-specific settings
 
-`~/.zshrc.local` is the machine-specific shell file. Copy `home/.zshrc.local.example` from the checkout to `~/.zshrc.local`; it is not stored in the repository. The shared `.zshrc` loads it directly from `$HOME`, independently of where the checkout lives. Put machine-specific PATH entries, SDK paths, package-manager/runtime activation (Homebrew, mise), private environment variables, and account-specific checks here.
+`~/.zshrc.local` is the optional machine-specific shell file; it is not stored in the repository. The shared `.zshrc` loads it directly from `$HOME`, independently of where the checkout lives. Put machine-specific PATH entries (such as Homebrew, Cargo or Bun), SDK paths and private environment variables here.
 
-The shared file loads `~/.zshrc.local` first, so its paths and environment are available before completion and shared integrations initialize. It calls an optional `zshrc_local_after_init` function after prompt setup and autosuggestions. Define that function for local alias overrides or integrations such as Atuin. Syntax highlighting loads last.
-
-For faster first-prompt display, put mise activation and Atuin initialization in an optional `zshrc_local_deferred_init` function. Zsh runs it once while waiting for input after displaying the prompt, then loads syntax highlighting. If a command is submitted immediately, the line-finish hook completes initialization before history and command hooks run, so the first command gets the selected tools and is recorded by Atuin. The hook must not prompt for input. Keep PATH entries and aliases outside it. Shells without a terminal line editor initialize immediately. Set `DOTFILES_DEFER_INIT=0` to use immediate initialization in terminals too.
-
-Set `DOTFILES_FAST_PROMPT=1` in `~/.zshrc.local` to show a lightweight native Zsh prompt first and defer the shared integrations too. Starship replaces it after completions, aliases, plugins, and the local hooks load. This reduces time to visible prompt; an immediately submitted command still waits for setup. Tab, Ctrl-R, and Up also finish initialization before invoking their final bindings. Completion security checks remain enabled; deferred completion setup ignores insecure paths instead of asking for input. This mode requires `~/.zshrc.local`, whose environment settings run at top level before the first prompt. Keep one-time installation commands such as registering a shell in `/etc/shells` out of startup files. Set `DOTFILES_FAST_PROMPT=0` to restore the earlier Starship-first behavior.
+The shared file loads `~/.zshrc.local` first, then adds the common user directories (`~/.local/scripts`, `~/.local/bin`) to PATH and activates mise if it is installed. Shared integrations load next: completion, aliases, Starship, autosuggestions, an optional `zshrc_local_after_init` function for local overrides, Atuin (only when the `atuin key` hash matches the expected one), and syntax highlighting last.
 
 Do not add machine-specific absolute installation paths or pinned mise version directories to the shared `.zshrc`.
 
@@ -59,19 +55,10 @@ On each new machine, create `~/.zshrc.local` with its actual installation locati
 ```zsh
 # ~/.zshrc.local — customize for this machine
 export XDG_CONFIG_HOME="$HOME/.config"
-
-typeset -U path PATH
-path=(/opt/homebrew/bin "$HOME/.local/bin" "$HOME/.local/scripts" $path)
-DOTFILES_FAST_PROMPT=1
+export PATH="/opt/homebrew/bin:$PATH"
 
 zshrc_local_after_init() {
   alias work-project='cd ~/projects/work'
-}
-
-zshrc_local_deferred_init() {
-  # Keep activation after PATH edits, and before tools installed by mise.
-  eval "$(/opt/homebrew/bin/mise activate zsh)"
-  command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
 }
 ```
 
