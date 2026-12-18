@@ -51,6 +51,7 @@
 
 [init]
   defaultBranch = main
+  defaultObjectFormat = sha256
 
 [pull]
   rebase = true
@@ -64,18 +65,18 @@
   fu = !git add -A && git commit -m 'I identify as a properly named commit message' && git push origin HEAD
   
 [submodule]
-	recurse = true
+  recurse = true
 
 [push]
-	recurseSubmodules = on-demand
+  recurseSubmodules = on-demand
 
 [url "git@github.com:"]
       insteadOf = https://github.com/
 [filter "lfs"]
-	clean = git-lfs clean -- %f
-	smudge = git-lfs smudge -- %f
-	process = git-lfs filter-process
-	required = true
+  clean = git-lfs clean -- %f
+  smudge = git-lfs smudge -- %f
+  process = git-lfs filter-process
+  required = true
 
 # Optional machine configuration, resolved beside this config and applied last.
 [include]
